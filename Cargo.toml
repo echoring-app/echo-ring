@@ -1,0 +1,150 @@
+[package]
+name = "echo-ring"
+version = "1.0.0"
+repository = "https://github.com/echoring-app/echo-ring"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "Lightweight soundboard for Windows gamers: mic + sounds mixed into a virtual mic"
+
+[[bin]]
+name = "EchoRing"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+# Saves 2.4 MB of unwinding tables: this is what makes room for the noise reduction model under
+# 15 MB. The price: a panic in any thread ends the program (the settings window is its own process).
+panic = "abort"
+
+[dependencies]
+argon2 = "0.6.0"
+chacha20poly1305 = "0.11.0"
+cpal = { version = "0.18.2", features = ["realtime"] }
+crossbeam-channel = "0.5.17"
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "default_fonts", "clipboard"] }
+getrandom = "0.4.4"
+hkdf = "0.13.0"
+miniz_oxide = "0.9.1"
+mp3lame-encoder = "0.3.0"
+realfft = "3.5.1"
+ringbuf = "0.6.0"
+rubato = "5.1.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+symphonia = { version = "0.6.1", default-features = false, features = ["mp3", "ogg", "vorbis", "flac", "wav", "pcm", "opt-simd"] }
+symphonia-opus = "0.1.2"
+tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "simd"] }
+toml = "1.2.1"
+tray-icon = "0.26.1"
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_UI_Shell", "Win32_System_SystemInformation", "Win32_Security", "Win32_System_Registry", "Win32_UI_Controls_Dialogs", "Win32_Graphics_Gdi", "Win32_UI_HiDpi", "Win32_System_Com", "Win32_UI_Shell_Common", "Win32_Globalization", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Devices_FunctionDiscovery", "Win32_System_Com_StructuredStorage", "Win32_UI_Shell_PropertiesSystem", "Win32_System_Variant", "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_DirectWrite", "Win32_Graphics_Imaging", "Win32_Graphics_Dxgi_Common", "Win32_System_DataExchange", "Win32_Networking", "Win32_Networking_WinHttp", "Win32_Security_Cryptography", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_WinTrust"] }
+# Pinned: a newer one accepts characters that the sharing service does not know yet.
+unicode-properties = "=0.1.4"
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+# The settings window is not speed-critical: build its UI libraries for size, so the
+# single exe stays under 15 MB. The audio path keeps full optimisation.
+[profile.release.package.egui]
+opt-level = "s"
+[profile.release.package.epaint]
+opt-level = "s"
+[profile.release.package.eframe]
+opt-level = "s"
+[profile.release.package.egui-winit]
+opt-level = "s"
+[profile.release.package.egui_glow]
+opt-level = "s"
+[profile.release.package.winit]
+opt-level = "s"
+[profile.release.package.glow]
+opt-level = "s"
+[profile.release.package.accesskit]
+opt-level = "s"
+[profile.release.package.image]
+opt-level = "s"
+[profile.release.package.png]
+opt-level = "s"
+[profile.release.package.muda]
+opt-level = "s"
+[profile.release.package.tray-icon]
+opt-level = "s"
+[profile.release.package.toml]
+opt-level = "s"
+[profile.release.package.toml_edit]
+opt-level = "s"
+[profile.release.package.toml_parser]
+opt-level = "s"
+[profile.release.package.winnow]
+opt-level = "s"
+[profile.release.package.ecolor]
+opt-level = "s"
+[profile.release.package.emath]
+opt-level = "s"
+[profile.release.package.skrifa]
+opt-level = "s"
+[profile.release.package.read-fonts]
+opt-level = "s"
+[profile.release.package.font-types]
+opt-level = "s"
+[profile.release.package.harfrust]
+opt-level = "s"
+[profile.release.package.vello_cpu]
+opt-level = "s"
+[profile.release.package.vello_common]
+opt-level = "s"
+[profile.release.package.kurbo]
+opt-level = "s"
+[profile.release.package.peniko]
+opt-level = "s"
+[profile.release.package.arboard]
+opt-level = "s"
+[profile.release.package.clipboard-win]
+opt-level = "s"
+[profile.release.package.moxcms]
+opt-level = "s"
+[profile.release.package.pxfm]
+opt-level = "s"
+[profile.release.package.tiny-skia]
+opt-level = "s"
+[profile.release.package.tiny-skia-path]
+opt-level = "s"
+[profile.release.package.glutin]
+opt-level = "s"
+[profile.release.package.glutin-winit]
+opt-level = "s"
+[profile.release.package.symphonia-metadata]
+opt-level = "s"
+[profile.release.package.fdeflate]
+opt-level = "s"
+[profile.release.package.toml_datetime]
+opt-level = "s"
+[profile.release.package.toml_writer]
+opt-level = "s"
+[profile.release.package.symphonia-common]
+opt-level = "s"
+[profile.release.package.symphonia-format-ogg]
+opt-level = "s"
+[profile.release.package.symphonia-format-riff]
+opt-level = "s"
+[profile.release.package.miniz_oxide]
+opt-level = "s"
+[profile.release.package.flate2]
+opt-level = "s"
+[profile.release.package.polycool]
+opt-level = "s"
+[profile.release.package.self_cell]
+opt-level = "s"
+[profile.release.package.guillotiere]
+opt-level = "s"
+[profile.release.package.euclid]
+opt-level = "s"
+[profile.release.package.color]
+opt-level = "s"
+[profile.release.package.unicode-segmentation]
+opt-level = "s"
+[profile.release.package.regex-lite]
+opt-level = "s"
