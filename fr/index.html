@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Ring : soundboard gratuite pour Windows, Discord et les jeux</title>
+<meta name="description" content="Soundboard gratuite et open source pour Windows 10 et 11. Jouez des sons dans votre micro, sur Discord et en jeu : raccourcis, roue et recherche rapide. Sans compte ni pub.">
+<link rel="canonical" href="https://echoring-app.github.io/echo-ring/fr/">
+<link rel="alternate" hreflang="en" href="https://echoring-app.github.io/echo-ring/">
+<link rel="alternate" hreflang="fr" href="https://echoring-app.github.io/echo-ring/fr/">
+<link rel="alternate" hreflang="x-default" href="https://echoring-app.github.io/echo-ring/">
+<script>/*lang*/(function(){var here='fr',want;try{want=localStorage.getItem('lang')}catch(e){}if(/[?&]lang=/.test(location.search))return;if(!want&&here==='en'&&/^fr/i.test(navigator.language||''))want='fr';if(want&&want!==here&&(want==='fr'||want==='en'))location.replace('../'+location.hash)})()</script>
+<meta name="theme-color" content="#0b0d1a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Echo Ring">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Echo Ring : soundboard gratuite pour Windows">
+<meta property="og:description" content="Jouez des sons dans votre micro, sur Discord et en jeu. Gratuit et open source, sans compte ni pub.">
+<meta property="og:url" content="https://echoring-app.github.io/echo-ring/fr/">
+<meta property="og:image" content="https://echoring-app.github.io/echo-ring/img/share-fr.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo d'Echo Ring au-dessus des mots : soundboard gratuite pour Windows">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Echo Ring","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11","description":"Soundboard gratuite et open source pour Windows, Discord et les jeux.","inLanguage":["en","fr"],"url":"https://echoring-app.github.io/echo-ring/fr/","image":"https://echoring-app.github.io/echo-ring/img/share-fr.jpg","downloadUrl":"https://github.com/echoring-app/echo-ring/releases/latest/download/EchoRing-win64.zip","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="top">
+<header class="hero wrap">
+  <nav class="lang" aria-label="Langue"><a href="../" lang="en" hreflang="en">English</a><a href="./" lang="fr" hreflang="fr" aria-current="page">Français</a></nav>
+  <svg class="mark" viewBox="0 0 112 112" aria-hidden="true">
+    <circle class="wave c" cx="56" cy="56" r="330"/><circle class="wave b" cx="56" cy="56" r="220"/><circle class="wave" cx="56" cy="56" r="130"/>
+    <g fill="none" stroke="#7088ff"><circle cx="56" cy="56" r="48" stroke-width="11"/><circle cx="56" cy="56" r="28" stroke-width="8" opacity=".75"/></g><circle cx="56" cy="56" r="12" fill="#7088ff"/>
+  </svg>
+  <h1>Echo Ring</h1>
+  <p class="lead">Une soundboard gratuite pour Windows. Vos amis entendent votre voix et vos sons ensemble, sur Discord et dans votre jeu.</p>
+  <a class="get" href="https://github.com/echoring-app/echo-ring/releases/latest/download/EchoRing-win64.zip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg>
+    Télécharger pour Windows</a>
+  <p class="sys">Fichier zip, 13 Mo. Windows 10 ou 11, 64 bits.</p>
+  <p class="sys phone">Sur un téléphone ? Ouvrez cette page sur votre PC pour l'installer.</p>
+  <p class="sign">Echo Ring n'a <b>pas de signature numérique</b> : Windows peut afficher <i>Windows a protégé votre ordinateur</i> la première fois. Si vous l'avez téléchargé ici, cliquez sur <i>Informations complémentaires</i>, puis sur <i>Exécuter quand même</i>. Vous pouvez d'abord consulter le <a href="https://www.virustotal.com/gui/file/c54e5bd2a96f4db3980edb2f983115ec42f65576fada15a09ac30afe72b7034a">rapport VirusTotal</a>.</p>
+</header>
+
+<!-- VIDEO: see NOTES.md to change it. -->
+<div class="wrap" id="video">
+  <a class="film" id="film" href="../video/echo-ring.mp4" data-4k="https://github.com/echoring-app/echo-ring/releases/download/v1.0.0/echo-ring-1.0-4k.mp4">
+    <img src="../img/poster.webp" srcset="../img/poster-800.webp 800w, ../img/poster.webp 1920w" sizes="(max-width:1160px) 100vw, 1120px" width="1920" height="1080" alt="La roue de sons ouverte par-dessus un jeu, avec un son choisi">
+    <span class="go"><span><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2.5v15L17.5 10z"/></svg>Voir la vidéo, 48 secondes (en anglais)</span></span>
+  </a>
+  <p class="under" id="which"></p>
+</div>
+</div>
+
+<main class="wrap">
+<section class="try" id="try">
+  <h2>Essayez ici</h2>
+  <p>Voici une démo dans votre navigateur, avec des sons d'exemple. Cliquez partout : jouez des sons, modifiez-les, remplissez la roue. L'application en fait plus, et envoie les sons à vos amis.</p>
+  <div class="app"><div id="demo" role="region" aria-label="Démo d'Echo Ring"><noscript><p style="padding:24px">La démo a besoin de JavaScript.</p></noscript></div></div>
+</section>
+<section class="show" aria-label="Ce que fait Echo Ring">
+  <div class="row">
+    <div class="txt"><h2>Maintenez, visez, relâchez</h2>
+    <p>La roue de sons s'ouvre par-dessus votre jeu. Bougez la souris vers un son et relâchez pour le jouer. Elle contient jusqu'à 10 pages de 6 à 14 sons.</p></div>
+    <img src="../img/wheel-fr.webp" width="1590" height="768" loading="lazy" alt="L'éditeur de la roue, avec une page de sons à gauche et la liste des sons à ajouter à droite">
+  </div>
+  <div class="row">
+    <div class="txt"><h2>Ou tapez quelques lettres</h2>
+    <p>En jeu, appuyez sur <kbd>Ctrl+Espace</kbd>, tapez le début d'un nom, puis <kbd>Entrée</kbd>. La recherche rapide trouve n'importe quel son sans quitter le jeu.</p></div>
+    <img src="../img/search.webp" width="1200" height="600" loading="lazy" alt="La recherche rapide ouverte par-dessus un jeu, avec deux sons trouvés pour les lettres k et n">
+  </div>
+  <div class="row">
+    <div class="txt"><h2>Gardez ce qui vient de se passer</h2>
+    <p>Une touche enregistre les dernières secondes de ce que joue votre PC. Le replay rejoint vos sons, prêt à être rejoué, coupé ou mis sur la roue.</p></div>
+    <img src="../img/replays-fr.webp" width="1602" height="900" loading="lazy" alt="La liste des replays, avec les boutons pour enregistrer les 5 ou 30 dernières secondes">
+  </div>
+</section>
+
+<section class="also">
+  <h2>Aussi dans Echo Ring</h2>
+  <dl>
+    <div><dt>Raccourcis</dt><dd>Une touche ou un bouton de souris pour chaque son, partout dans Windows.</dd></div>
+    <div><dt>Votre voix</dt><dd>Réduction de bruit, niveau automatique et voix en direct : robot, radio, grave, aiguë et écho.</dd></div>
+    <div><dt>Couper et effets</dt><dd>Coupez, ajoutez un fondu, changez la vitesse, la hauteur, les basses ou la réverb. Votre fichier n'est jamais modifié.</dd></div>
+    <div><dt>Partage</dt><dd>Des liens privés chiffrés, et des sons publics à écouter et à ajouter.</dd></div>
+    <div><dt>Rien à débloquer</dt><dd>Open source sous licence GPL 3.0. Sans compte, sans pub et sans version payante.</dd></div>
+    <div><dt>Léger pour votre PC</dt><dd>Moins de 1 % d'un cœur du processeur quand il attend dans la zone de notification, mesuré sur un PC. Rien n'est injecté dans vos jeux.</dd></div>
+  </dl>
+  <p class="note">Vous cherchez une alternative à Voicemod ou Resanance ? Echo Ring est un bon choix gratuit, conçu pour jouer des sons sans quitter votre jeu.</p>
+</section>
+
+<section class="start">
+  <h2>Prêt en 5 minutes</h2>
+  <ol>
+    <li>Décompressez-le où vous voulez et lancez <b>EchoRing.exe</b>. Il n'y a pas de programme d'installation. Gardez le dossier <b>assets</b> à côté.</li>
+    <li>Suivez le petit guide, en français ou en anglais. Il installe avec vous le pilote gratuit VB-CABLE, qui crée le micro virtuel, puis Windows doit redémarrer.</li>
+    <li>Dans Discord ou votre jeu, choisissez <b>CABLE Output</b> comme micro. Dans Discord, désactivez aussi la suppression du bruit et l'annulation de l'écho, sinon vos sons risquent d'être coupés.</li>
+  </ol>
+  <p class="note">La roue et la recherche rapide s'affichent sur les jeux en mode fenêtré sans bordure, pas en plein écran exclusif. Le <a href="https://github.com/echoring-app/echo-ring#readme">guide complet</a> (en anglais) explique tout le reste.</p>
+  <a class="get again" href="https://github.com/echoring-app/echo-ring/releases/latest/download/EchoRing-win64.zip">Télécharger pour Windows</a>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Liens"><a href="https://github.com/echoring-app/echo-ring">Code source sur GitHub</a><a href="https://github.com/echoring-app/echo-ring/releases/latest">Dernière version et SHA-256</a><a href="https://github.com/echoring-app/echo-ring/blob/main/LICENSE">Licence : GPL 3.0</a></nav>
+  <p>Copyright (C) 2026 Echo Ring contributors. Echo Ring n'est pas affilié à Discord, Voicemod, Resanance ou VB-Audio. Leurs noms appartiennent à leurs propriétaires. Icônes de la démo : <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> de Microsoft, <a href="../img/icons-licence.txt">licence MIT</a>.</p>
+</div></footer>
+
+<script type="application/json" id="demo-text">{"+ New page": "+ Nouvelle page", "+ tag": "+ tag", "1 sound selected": "1 son coché", "A friend sent you a link": "Un ami vous a envoyé un lien", "A friend sent you an .echoring file": "Un ami vous a envoyé un fichier .echoring", "A lightweight soundboard for Windows gamers. Free and open source (GPL 3.0 licence).": "Une soundboard légère pour les joueurs sur Windows. Libre et gratuite (licence GPL 3.0).", "Actions first (Last replay, Save replay, Stop all)": "Actions d'abord (replays, tout arrêter)", "Add": "Ajouter", "Add sounds": "Ajouter des sons", "Add to wheel": "Mettre sur la roue", "Added": "Ajouté", "Aim at a slot and release to play it.": "Visez une case et relâchez pour la jouer.", "All": "Tous", "All changes saved": "Tout est enregistré", "All sounds": "Tous les sons", "All sounds, A to Z": "Tous les sons, de A à Z", "All tags": "Tous les tags", "Applause": "Ovation", "Audio": "Audio", "Audio files": "Fichiers audio", "Automatic level": "Niveau automatique", "Bass": "Basses", "Before typing, show": "Avant de taper, afficher", "Boing": "Boing", "Bonus Round": "Manche bonus", "Browse public": "Sons publics", "Browse...": "Parcourir...", "Cancel": "Annuler", "Candy": "Bonbon", "Centre": "Centre", "Centre size": "Taille du centre", "Change in Shortcuts": "Changer dans Raccourcis", "Change the icon": "Changer l'icône", "Check Discord": "Vérifier Discord", "Click a sound to add it. Greyed sounds are already on a wheel, and the label says which one.": "Cliquez sur un son pour l'ajouter. Les sons grisés sont déjà sur une roue, l'étiquette dit laquelle.", "Close": "Fermer", "Close after playing": "Fermer après lecture", "Closing this window keeps Echo Ring running in the tray, where your hotkeys and the wheel keep working. Quit it from the tray icon.": "Fermer cette fenêtre laisse Echo Ring tourner dans la zone de notification, où vos raccourcis et la roue continuent de marcher. Quittez-le depuis son icône.", "Coin": "Pièce", "Collections": "Collections", "Colours follow the wheel theme.": "Les couleurs suivent le thème de la roue.", "Crowd Cheer": "Acclamations", "Dark": "Sombre", "Deep voice": "Voix grave", "Delete page": "Supprimer la page", "Demo pages": "Pages de la démo", "Devices": "Périphériques", "Don't play sounds to me": "Ne pas me faire entendre les sons", "Doorbell": "Sonnette", "Drag the edges to cut, the round handles to fade. Click the waveform to listen from there. Space plays or stops.": "Glissez les bords pour couper, les poignées rondes pour les fondus. Cliquez sur l'onde pour écouter à partir de là. Espace lance ou arrête.", "Dramatic Sting": "Suspense", "Echo Ring file": "Fichier Echo Ring", "Echo voice": "Voix avec écho", "Edit page": "Modifier la page", "Effects": "Effets", "End": "Fin", "Enter": "Entrée", "Epic fall": "Chute épique", "Every key Echo Ring listens to. Click one, then press the new key or mouse button.": "Toutes les touches qu'Echo Ring écoute. Cliquez sur l'une d'elles, puis appuyez sur la nouvelle touche ou le bouton de souris.", "Everyone": "Tout le monde", "Everywhere": "Partout", "Example sounds and numbers.": "Sons et chiffres d'exemple.", "Explosion": "Explosion", "Fade in": "Fondu d'entrée", "Fade out": "Fondu de sortie", "Favourite": "Favori", "Favourites": "Favoris", "Favourites on top": "Favoris en haut", "File": "Fichier", "File names": "Noms de fichier", "Filled": "Rempli", "First added": "Premiers ajoutés", "Folder": "Dossier", "For everyone": "Pour tout le monde", "Freeze the mouse while open": "Bloquer la souris pendant la recherche", "Fried": "Cramé", "Fried is distortion, like in loud memes. More bass makes it break up more.": "Cramé ajoute de la distorsion, comme dans les mèmes saturés. Plus il y a de basses, plus ça sature.", "From {}": "De {}", "Funny": "Drôle", "Game Start": "Début de partie", "Game's push-to-talk key": "Touche « appuyer pour parler » du jeu", "General": "Général", "Ghost": "Fantôme", "Glass": "Verre", "Glow": "Lueur", "Hear myself": "M'entendre", "High voice": "Voix aiguë", "Highlight": "Surbrillance", "Hold my push-to-talk key while a sound plays into the virtual mic": "Tenir ma touche « appuyer pour parler » pendant qu'un son passe dans le micro virtuel", "Hold to open the wheel": "Maintenir pour ouvrir la roue", "Hotkey": "Raccourci", "Icon size": "Taille des icônes", "Icons: 80 of our own, game-icons.net authors (CC BY 3.0), Fluent Emoji by Microsoft (MIT) and OpenMoji (CC BY-SA 4.0).": "Icônes : 80 à nous, auteurs de game-icons.net (CC BY 3.0), Fluent Emoji de Microsoft (MIT) et OpenMoji (CC BY-SA 4.0).", "Include actions (Stop all, Save replay, Random...)": "Inclure les actions (Tout arrêter, Replay, Aléatoire...)", "Include my microphone": "Inclure mon micro", "Insert Coin": "Insérez une pièce", "Keep holding after the sound": "Continuer à tenir après le son", "Keep my voice as loud as my sounds, even with a quiet mic": "Garder ma voix aussi forte que mes sons, même avec un micro faible", "Keep the last seconds of what the PC plays, ready to save": "Garder les dernières secondes de ce que joue le PC, prêtes à enregistrer", "Keys 1-9 play a result": "Touches 1-9 : jouer un résultat", "Label size": "Taille des noms", "Language:": "Langue :", "Laser Zap": "Tir laser", "Last added": "Derniers ajoutés", "Last replay": "Dernier replay", "Last second goal": "But à la dernière seconde", "Length": "Durée", "Length:": "Durée :", "Level Up": "Niveau supérieur", "Light": "Clair", "Listen": "Écouter", "Live levels": "Niveaux en direct", "Live voice": "Voix en direct", "Live voices": "Voix en direct", "Long length": "Durée longue", "Look": "Apparence", "Look and feel": "Apparence", "Look:": "Apparence :", "Loudness target": "Volume perçu cible", "MB": "Mo", "MP3 encoding by LAME (LGPL). Audio decoding by Symphonia.": "Encodage MP3 par LAME (LGPL). Décodage audio par Symphonia.", "MP3 quality": "Qualité MP3", "MP3, WAV, OGG and more, or drop them on this window": "MP3, WAV, OGG..., ou déposez-les sur cette fenêtre", "Magic Sparkle": "Étincelle magique", "Make my voice fuller and clearer": "Rendre ma voix plus pleine et plus claire", "Match day": "Jour de match", "Mic": "Micro", "Mic only": "Micro seul", "Microphone": "Micro", "Midnight": "Minuit", "Most downloaded": "Les plus téléchargés", "Most played": "Les plus joués", "Most upvoted": "Les plus votés", "Mouse...": "Souris...", "Mute / unmute mic": "Couper / rétablir le micro", "My private links": "Mes liens privés", "My public": "Mes sons publics", "My public sounds": "Mes sons publics", "Name": "Nom", "Names": "Noms", "Neon": "Néon", "Newest": "Les plus récents", "Next page (while open)": "Page suivante (roue ouverte)", "No favourites yet: click the star on a sound.": "Pas encore de favoris : cliquez sur l'étoile d'un son.", "No match": "Aucun résultat", "No microphone": "Pas de micro", "No sound matches.": "Aucun son ne correspond.", "Noise reduction": "Réduction de bruit", "Noise reduction strength": "Force de la réduction de bruit", "Normal voice": "Voix normale", "Normalise all sounds": "Normaliser tous les sons", "Not on a wheel": "Pas sur une roue", "Not on a wheel yet": "Pas encore sur une roue", "Nothing playing": "Aucun son en cours", "On a wheel": "Sur une roue", "On this PC": "Sur ce PC", "On this page": "Sur cette page", "Online": "En ligne", "Online, locked": "En ligne, verrouillé", "Online, open": "En ligne, ouvert", "Only me": "Moi seul", "Only needed for games that use push-to-talk. Discord with voice activity doesn't need it.": "Utile seulement pour les jeux en « appuyer pour parler ». Discord en détection de voix n'en a pas besoin.", "Only while I hold the key": "Seulement tant que je tiens la touche", "Opacity": "Opacité", "Open": "Ouvrir", "Open folder": "Ouvrir le dossier", "Open settings folder": "Ouvrir le dossier des réglages", "Open straight on this page with": "Ouvrir directement sur cette page avec", "Open the log": "Ouvrir le journal", "Open the wheel straight on a page": "Ouvrir la roue directement sur une page", "Open with": "Ouvrir avec", "Outline": "Contour", "Overlap": "Superposer", "Page {}": "Page {}", "Pitch": "Hauteur", "Pixel Laser": "Laser pixel", "Play": "Jouer", "Play a sound first, then save the replay.": "Jouez d'abord un son, puis enregistrez le replay.", "Play backwards": "Jouer à l'envers", "Play for everyone": "Jouer pour tout le monde", "Played {n} times, last {ago}": "Joué {n} fois, la dernière {ago}", "Playing": "Lecture", "Playing {} for everyone": "{} joué pour tout le monde", "Position": "Position", "Press a key... (Esc cancels)": "Appuyez sur une touche... (Échap annule)", "Press it again, Esc or a right click to close. While the box is open, your keys and the mouse wheel go to it, not to the game.": "Appuyez à nouveau, Échap ou clic droit pour fermer. Tant qu'elle est ouverte, vos touches et la molette vont à la recherche, pas au jeu.", "Press the key in game, type a few letters, and play any sound without leaving the game.": "Appuyez sur la touche en jeu, tapez quelques lettres et jouez n'importe quel son sans quitter le jeu.", "Pressed again": "Si relancé", "Preview": "Écouter", "Preview in your headphones only": "Écouter seulement dans votre casque", "Previewing {}": "Écoute de {}", "Previous page (while open)": "Page précédente (roue ouverte)", "Private link": "Lien privé", "Public sounds": "Sons publics", "Publish": "Publier", "Published by people who use Echo Ring": "Publiés par des utilisateurs d'Echo Ring", "Push-to-talk": "Appuyer pour parler", "Quick Search": "Recherche rapide", "Quick Search on": "Recherche rapide activée", "Radio voice": "Voix de radio", "Recently played": "Joués récemment", "Record from": "Enregistrer depuis", "Refresh": "Actualiser", "Refresh device list": "Actualiser la liste", "Remove": "Retirer", "Remove background noise from my mic": "Enlever le bruit de fond de mon micro", "Remove hotkey": "Retirer le raccourci", "Remove this tag": "Retirer ce tag", "Replay saved": "Replay enregistré", "Replay settings": "Réglages des replays", "Replays": "Replays", "Report these sounds": "Signaler ces sons", "Reset": "Réinitialiser", "Restart": "Recommencer", "Results shown": "Résultats affichés", "Retro": "Rétro", "Retro arcade": "Arcade rétro", "Reverb": "Réverb", "Rimshot": "Ba dum tss", "Robot Beep": "Bip de robot", "Robot voice": "Voix de robot", "Rocket Launch": "Décollage", "Run the setup again": "Relancer la configuration", "Same as Windows": "Comme Windows", "Same loudness": "Même volume", "Same loudness for every sound": "Même volume pour tous les sons", "Save": "Enregistrer", "Save as file": "Fichier", "Save last {} s": "Enregistrer {} s", "Save long replay": "Enregistrer un replay long", "Save replay": "Enregistrer un replay", "Search a sound...": "Chercher un son...", "Search collections, or the sounds in them": "Chercher une collection ou un son dedans", "Search in": "Chercher dans", "Search name or tag": "Chercher un nom ou un tag", "Search public sounds": "Chercher un son public", "Second length, with its own key": "Deuxième durée, avec sa propre touche", "Select all {}": "Tout cocher ({})", "Set...": "Choisir...", "Settings": "Paramètres", "Share": "Partager", "Share this page": "Partager la page", "Shift+Enter does the other one.": "Maj+Entrée fait l'inverse.", "Shortcuts": "Raccourcis", "Show in folder": "Afficher dans le dossier", "Show names under the icons": "Afficher les noms sous les icônes", "Show small notifications (replay saved, live voice)": "Afficher de petites notifications (replay enregistré, voix en direct)", "Show the tour again": "Revoir la visite guidée", "Siren": "Sirène", "Size": "Taille", "Sort by": "Trier par", "Sounds": "Sons", "Sounds at once": "Sons en même temps", "Sounds in your headphones": "Sons dans votre casque", "Sounds into the virtual mic": "Sons dans le micro virtuel", "Sounds: me": "Sons : moi", "Sounds: others": "Sons : autres", "Space between slots": "Espace entre les cases", "Speed": "Vitesse", "Start": "Début", "Start Echo Ring with Windows (in the tray)": "Lancer Echo Ring avec Windows (dans la zone de notification)", "Stays on your PC": "Reste sur votre PC", "Stop": "Arrêter", "Stop all sounds": "Arrêter tous les sons", "Studio voice": "Voix studio", "Studio voice strength": "Force de la voix studio", "Tag": "Tag", "Tags": "Tags", "Test hearing output": "Test d'écoute", "The mouse wheel also turns the pages. These keys and the wheel key are hidden from the game.": "La molette tourne aussi les pages. Ces touches et la touche de la roue sont cachées au jeu.", "The next sound goes in the dashed slot. 1 free slot.": "Le prochain son va dans la case en pointillés. 1 case libre.", "The next sound goes in the dashed slot. {} free slots.": "Le prochain son va dans la case en pointillés. {} cases libres.", "Theme": "Thème", "This page is full. Take a sound off to make room.": "Cette page est pleine. Retirez un son pour faire de la place.", "This part needs the app.": "Cette partie a besoin de l'application.", "Tick the sounds to share": "Cochez les sons à partager", "To give another sound a shortcut, click it in All sounds.": "Pour donner un raccourci à un autre son, cliquez dessus dans Tous les sons.", "Toggle": "Marche/arrêt", "Top": "Haut", "Trim & fade": "Couper et fondu", "Trim & fade: {}": "Couper et fondu : {}", "Trophy Lift": "Trophée levé", "Type in this box to try it.": "Tapez dans cette boîte pour essayer.", "Undo": "Annuler", "Upvote": "Voter pour", "Version {}": "Version {}", "Victory Fanfare": "Fanfare de victoire", "Virtual mic output": "Sortie micro virtuel", "Volume": "Volume", "What others hear (virtual mic)": "Ce que les autres entendent (micro virtuel)", "Wheel": "Roue", "Wheel keys: hold": "Touches de la roue : maintenir", "When I press Enter, play": "Avec Entrée, jouer", "Who hears it": "Qui l'entend", "Windows default output (what you hear)": "Sortie par défaut de Windows (ce que vous entendez)", "You have no private links. Tick sounds in All sounds, then click Private link.": "Vous n'avez pas de lien privé. Cochez des sons dans Tous les sons, puis cliquez sur Lien privé.", "You have published nothing. Tick sounds in All sounds, then click Publish.": "Vous n'avez rien publié. Cochez des sons dans Tous les sons, puis cliquez sur Publier.", "Your headphones": "Votre casque", "Your microphone": "Votre micro", "Your voice": "Votre voix", "Your voice plus the sounds, as sent to Discord or the game.": "Votre voix et les sons, tels qu'envoyés à Discord ou au jeu.", "alert": "alerte", "for everyone": "tout le monde", "funny": "drôle", "game": "jeu", "hype": "hype", "just now": "à l'instant", "move": "choisir", "next page": "page suivante", "none (not connected)": "none (non branché)", "not available": "indisponible", "only me": "moi seul", "previous page": "page précédente", "replay": "replay", "sounds": "sons", "today": "aujourd'hui", "win": "victoire", "x": "x", "yesterday": "hier", "{a} added to {b}": "{a} ajouté à {b}", "{a} removed from {b}": "{a} retiré de {b}", "{} days ago": "il y a {} jours", "{} downloads": "{} téléchargements", "{} h ago": "il y a {} h", "{} is now in All sounds.": "{} est maintenant dans Tous les sons.", "{} min ago": "il y a {} min", "{} removed": "{} retiré", "{} sounds": "{} sons", "{} sounds selected": "{} sons cochés"}</script>
+<script src="../demo.js" defer></script>
+<script>
+// Nothing of the video is loaded before a click. Computers get 4K from the GitHub release, phones and
+// data savers get the small file, and the small file also takes over if the 4K one can't play.
+(function(){
+  var film=document.getElementById('film'),which=document.getElementById('which'),small=film.getAttribute('href'),big=film.dataset['4k'];
+  var c=navigator.connection||{},light=c.saveData||/(^|-)[23]g$/.test(c.effectiveType||'')||Math.min(screen.width,screen.height)<700;
+  film.addEventListener('click',function(e){
+    if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+    e.preventDefault();
+    var box=document.createElement('div'),v=document.createElement('video');
+    box.className='film';v.controls=true;v.playsInline=true;v.poster=film.querySelector('img').currentSrc;
+    v.setAttribute('aria-label','Vidéo d\'Echo Ring');
+    function use(src){
+      var t=v.currentTime||0;v.src=src;
+      if(t)v.addEventListener('loadedmetadata',function(){v.currentTime=t},{once:true});
+      var p=v.play();if(p)p.catch(function(){});
+      which.textContent='';
+      if(src===big){
+        var b=document.createElement('button');b.type='button';b.textContent='La vidéo saccade ? Passer à la version légère (9 Mo)';
+        b.onclick=function(){use(small);v.focus()};which.append(b);
+      }
+    }
+    v.addEventListener('error',function(){if(v.getAttribute('src')===big)use(small)});
+    box.append(v);film.replaceWith(box);use(light?small:big);v.focus();
+  });
+  // Remember the language that was picked. Where nothing can be stored, the address carries it.
+  document.querySelector('.lang').addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;try{localStorage.setItem('lang',a.lang)}catch(x){a.search='?lang='+a.lang}});
+})();
+</script>
+</body>
+</html>
