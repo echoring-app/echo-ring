@@ -1,5 +1,6 @@
 # Echo Ring: free, open-source soundboard for Windows, Discord and games
 
+[![Latest version](https://img.shields.io/github/v/release/echoring-app/echo-ring?label=version&color=2f6feb)](https://github.com/echoring-app/echo-ring/releases/latest)
 [![Open source](https://img.shields.io/badge/open%20source-yes-2ea44f)](#build-from-source)
 [![Licence: GPL 3.0](https://img.shields.io/badge/licence-GPL%203.0-4f83ff)](LICENSE)
 [![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)](#download)
