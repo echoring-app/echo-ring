@@ -35,8 +35,8 @@ Echo Ring is not code-signed, so Windows may show *Windows protected your PC* th
 downloaded it from this page, click *More info*, then *Run anyway*. The SHA-256 of the zip is on the
 [release page](https://github.com/echoring-app/echo-ring/releases/latest), and you can also [build it yourself](#build-from-source).
 
-**Virus check:** see the [VirusTotal report for `EchoRing.exe`](https://www.virustotal.com/gui/file/c54e5bd2a96f4db3980edb2f983115ec42f65576fada15a09ac30afe72b7034a), which
-shows the results of dozens of antivirus programs.
+**Virus check:** each release is checked by dozens of antivirus programs on VirusTotal. The reports are linked in the
+[notes of the latest release](https://github.com/echoring-app/echo-ring/releases/latest).
 
 To remove it: turn off *Start Echo Ring with Windows* in the settings, quit it from the tray icon and delete the
 folder. Your settings are in `%APPDATA%\Echo Ring`.
@@ -107,11 +107,11 @@ Switch on **Hear myself** in the bottom bar to hear your own mic in your headpho
 ### 3. Point Discord or your game at the virtual mic
 
 1. In Discord, open *User Settings → Voice & Video → Input Device* and pick **CABLE Output (VB-Audio Virtual Cable)**.
-2. On the same page, turn **off** *Noise Suppression* and *Echo Cancellation*, otherwise Discord may filter your
-   sounds out.
+2. On the same page, choose the **Studio** input profile, or **Custom** with *Noise Suppression* and *Echo Cancellation*
+   turned **off**. Otherwise Discord may filter your sounds out.
 3. Click *Let's Check*, talk and play a sound: the meter moves for both.
 
-*Settings → Audio → Check Discord* shows whether Discord uses the right microphone.
+*Settings → Audio → Check Discord* shows whether Discord uses the right microphone, with a picture of the right settings.
 
 In a game with its own voice chat, choose **CABLE Output** as the microphone. If the game uses push-to-talk, turn on
 **Push-to-talk** in *Settings → Audio* so Echo Ring holds the talk key while a sound plays. Some games, such as
@@ -243,8 +243,8 @@ repository. Echo Ring works without it: only *Private link*, *Publish* and *Brow
 
 - **Friends don't hear anything**: Discord's input must be *CABLE Output*, and Echo Ring's *Virtual mic output* must
   be *CABLE Input*. Check the *Live levels* meters.
-- **Sounds are cut or quiet in Discord**: turn off Discord's *Noise Suppression* and *Echo Cancellation*, and set the
-  cable devices to volume 100 in Windows.
+- **Sounds are cut or quiet in Discord**: choose Discord's *Studio* input profile, or turn off its *Noise
+  Suppression* and *Echo Cancellation*, and set the cable devices to volume 100 in Windows.
 - **Hotkeys don't work in one game**: games running as administrator hide their keyboard from normal apps. Run Echo
   Ring as administrator too.
 - **The wheel doesn't show in game**: switch the game from exclusive fullscreen to borderless.

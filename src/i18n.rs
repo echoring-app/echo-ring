@@ -47,7 +47,7 @@ mod tests {
     /// Every `tr("...")` in the window, tray and notifications has a French version.
     #[test]
     fn every_text_is_translated() {
-        let sources = [include_str!("settings.rs"), include_str!("settings/links.rs"), include_str!("settings/browse.rs"), include_str!("settings/smartlist.rs"), include_str!("settings/sharing.rs"), include_str!("settings/votes.rs"), include_str!("settings/tour.rs"), include_str!("main.rs")];
+        let sources = [include_str!("settings.rs"), include_str!("settings/links.rs"), include_str!("settings/browse.rs"), include_str!("settings/smartlist.rs"), include_str!("settings/sharing.rs"), include_str!("settings/votes.rs"), include_str!("settings/tour.rs"), include_str!("settings/discord_pic.rs"), include_str!("main.rs")];
         let mut missing = Vec::new();
         for src in sources {
             let mut rest = src;

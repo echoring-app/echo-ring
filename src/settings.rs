@@ -37,6 +37,7 @@ mod links;
 mod sharing;
 mod votes;
 mod smartlist;
+mod discord_pic;
 mod tour;
 
 const AUDIO_EXTS: [&str; 5] = ["mp3", "wav", "ogg", "flac", "opus"];
@@ -278,6 +279,7 @@ impl SettingsApp {
         };
         let cfg_setup_done = cfg.general.setup_done || load_error.is_some();
         let cfg_pending = cfg.setup.cable_pending && load_error.is_none();
+        let cfg_tour_due = tour_is_due(cfg_setup_done, cfg_pending, load_error.is_some(), cfg.setup.tour_done);
         let (input_tx, input_rx) = crossbeam_channel::unbounded();
         let hooks: Option<InputHooks> = None;
         let (files_tx, files_rx) = crossbeam_channel::unbounded();
@@ -358,7 +360,12 @@ impl SettingsApp {
             fix_done: None,
             fix_cache: None,
             confirm_restart: false,
-            tour_step: arg("--tour-step").and_then(|n| n.parse().ok()),
+            tour_step: match arg("--tour-step") {
+                Some(n) => n.parse().ok(),
+                // Not when the window was opened for something else: then the next time.
+                None if cfg!(test) || arg("--tab").is_some() || arg("--select").is_some() || arg("--setup-step").is_some() => None,
+                None => cfg_tour_due.then_some(0),
+            },
             tour_spots: Vec::new(),
             icon_tex: HashMap::new(),
             icon_picker: None,
@@ -383,7 +390,8 @@ impl SettingsApp {
             removed: None,
             lengths: HashMap::new(),
             lengths_rx: None,
-            discord: None,
+            // `--discord-check` opens it (for pictures of the window).
+            discord: std::env::args().any(|a| a == "--discord-check").then(DiscordCheck::now),
             mic_volume: None,
             // Like --tab: open the window on this board.
             share: arg("--import").and_then(|p| Some(Share::Import { board: links::checked(echo_ring::board::read(Path::new(&p)), "").ok()?, from: file_name(Path::new(&p)), public: None, private: None, with_hotkeys: false })),
@@ -3724,6 +3732,27 @@ fn file_stamp(path: &Path) -> Option<(SystemTime, u64)> {
 
 // ---- First-run setup ---------------------------------------------------------
 
+/// Show the tour when the window opens? It starts right after the setup, but a restart (VB-Cable
+/// asks for one) or closing the window can cut it off: then it comes back until it is finished or
+/// skipped.
+fn tour_is_due(setup_done: bool, cable_pending: bool, load_error: bool, tour_done: bool) -> bool {
+    setup_done && !cable_pending && !load_error && !tour_done
+}
+
+#[cfg(test)]
+mod tour_due_tests {
+    use super::tour_is_due;
+
+    #[test]
+    fn the_tour_comes_back_until_it_was_seen() {
+        assert!(tour_is_due(true, false, false, false), "cut off by the restart");
+        assert!(!tour_is_due(true, false, false, true), "seen or skipped");
+        assert!(!tour_is_due(false, false, false, false), "the setup comes first and starts it");
+        assert!(!tour_is_due(true, true, false, false), "the setup goes on after the restart");
+        assert!(!tour_is_due(true, false, true, false), "nothing can be saved");
+    }
+}
+
 const WIZARD_STEPS: usize = 6;
 
 impl SettingsApp {
@@ -3811,7 +3840,8 @@ impl SettingsApp {
                 4 => {
                     ui.label(RichText::new(tr("Discord or your game")).font(semibold(16.0)).color(pal().ink));
                     ui.label(tr("In Discord: User Settings > Voice & Video > Input Device: choose \"CABLE Output (VB-Audio Virtual Cable)\"."));
-                    ui.label(tr("On the same page, turn off Noise Suppression and Echo Cancellation, or Discord may cut your sounds."));
+                    ui.label(tr("On the same page, choose Studio, or Custom with everything off. Otherwise Discord may cut your sounds."));
+                    discord_pic::discord_picture(ui);
                     ui.label(tr("In a game with voice chat, choose \"CABLE Output\" as the microphone."));
                     ui.add_space(6.0);
                     ui.label(RichText::new(tr("Talk now: this bar shows what the others hear.")).weak());
@@ -5543,7 +5573,9 @@ impl SettingsApp {
         let mut full = false;
         let r = dialog("discord-check").show(ctx, |ui| {
             ui.set_width(560.0);
-            egui::ScrollArea::vertical().max_height(ui.ctx().content_rect().height() - 84.0).show(ui, |ui| {
+            // As high as the window allows: without the minimum it stays at the height it opened with.
+            let height = ui.ctx().content_rect().height() - 84.0;
+            egui::ScrollArea::vertical().max_height(height).min_scrolled_height(height).show(ui, |ui| {
             ui.heading(tr("Check Discord"));
             ui.label(RichText::new(tr("Join a voice channel, or start the mic test in Discord's Voice & Video settings. This list follows along.")).weak());
             ui.add_space(10.0);
@@ -5591,10 +5623,11 @@ impl SettingsApp {
             ui.label(RichText::new(tr("Look at these yourself")).strong());
             ui.label(RichText::new(tr("Echo Ring cannot see them. In Discord: User Settings, Voice & Video.")).small().weak());
             ui.add_space(6.0);
-            check_line(ui, None, tr("Noise suppression: none (no Krisp)"), tr("It takes your sounds for noise and cuts them. Echo Ring's own noise reduction only touches your voice."));
-            check_line(ui, None, tr("Echo cancellation: off"), tr("It can cut your sounds and your voice."));
-            check_line(ui, None, tr("Automatic gain control: off"), tr("It turns your voice down after a loud sound."));
-            check_line(ui, None, tr("Input sensitivity: not automatic, and low"), tr("Otherwise the start of quiet sounds is cut."));
+            discord_pic::discord_picture(ui);
+            ui.add_space(10.0);
+            check_line(ui, None, tr("Studio is the simplest"), tr("Discord then sends your voice and sounds as they are. If your room is noisy, turn on the noise reduction in Echo Ring: it only touches your voice."));
+            check_line(ui, None, tr("Or Custom, with these off"), tr("Noise suppression and echo cancellation can cut your sounds. Automatic gain control, if you see it, turns your voice down after a loud sound."));
+            check_line(ui, None, tr("With Custom, is the start of quiet sounds cut?"), tr("Turn off the automatic sensitivity and set it low."));
             ui.add_space(4.0);
             if ui.button(tr("Close")).clicked() {
                 close = true;

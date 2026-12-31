@@ -67,6 +67,35 @@ struct QuickSearch {
     last_input: Instant,
 }
 
+struct EmptyWheel {
+    binding: usize,
+    since: Instant,
+    released: bool,
+}
+
+impl EmptyWheel {
+    /// A tap must leave time to read. The upper limit is for a release that never arrives (the
+    /// bindings changed meanwhile).
+    fn is_over(&self, shown: Duration) -> bool {
+        shown >= Duration::from_secs(if self.released { 3 } else { 10 })
+    }
+}
+
+#[cfg(test)]
+mod empty_wheel_tests {
+    use super::{Duration, EmptyWheel, Instant};
+
+    #[test]
+    fn a_tap_leaves_time_to_read_and_it_always_ends() {
+        let mut e = EmptyWheel { binding: 0, since: Instant::now(), released: true };
+        assert!(!e.is_over(Duration::from_secs(2)));
+        assert!(e.is_over(Duration::from_secs(3)));
+        e.released = false;
+        assert!(!e.is_over(Duration::from_secs(5)), "still held");
+        assert!(e.is_over(Duration::from_secs(10)), "the release never arrived");
+    }
+}
+
 struct Decoded {
     id: String,
     /// Cache key (file + trim), see `Library::cache_key`.
@@ -110,6 +139,8 @@ struct App {
     overlay: Option<Overlay>,
     /// Binding index of the wheel key currently held, if the wheel is open.
     wheel_held: Option<usize>,
+    /// The "your wheel is empty" message, while it is on screen.
+    empty_wheel: Option<EmptyWheel>,
     /// Page the wheel was on when it last closed.
     last_page: usize,
     search: Option<SearchOverlay>,
@@ -205,6 +236,13 @@ fn main() {
                 open_settings(link);
             }
             return;
+        }
+    }
+    // Before the window opens: without the file it would take this for a finished setup, and show
+    // neither the setup nor the tour.
+    if !config_path.exists() {
+        if let Err(e) = first_run_setup(&config_path, &config_dir) {
+            log!("first run: {e}");
         }
     }
     if show_window {
@@ -308,6 +346,7 @@ fn run(config_path: PathBuf, config_dir: PathBuf) -> Result<(), echo_ring::Error
             }
         },
         wheel_held: None,
+        empty_wheel: None,
         last_page: 0,
         search: match SearchOverlay::start() {
             Ok(o) => Some(o),
@@ -378,6 +417,7 @@ fn event_loop(
                             if app.qs.is_some() {
                                 app.close_search();
                             } else if app.wheel_held.is_none() {
+                                app.close_empty_wheel(true);
                                 app.open_search();
                             }
                         } else if let (Action::Voice(v), true) = (&a, app.config.live_voices.hold) {
@@ -400,6 +440,11 @@ fn event_loop(
                         app.wheel_play_aimed();
                     } else {
                         app.close_wheel(false);
+                    }
+                }
+                Ok(InputEvent::Released(i)) if app.empty_wheel.as_ref().is_some_and(|e| e.binding == i) => {
+                    if let Some(e) = &mut app.empty_wheel {
+                        e.released = true;
                     }
                 }
                 // Always close, even if the app lost track of the wheel: the hooks must let go.
@@ -467,6 +512,7 @@ fn event_loop(
             },
             default(Duration::from_millis(if app.ptt.is_held() { 20 } else { 50 })) => {}
         }
+        app.close_empty_wheel(false);
         if app.ptt.is_held() {
             let v = app.engine.as_ref().map(|e| e.meters().mic_voices).unwrap_or(0);
             app.ptt.update(v);
@@ -484,16 +530,96 @@ fn event_loop(
 }
 
 impl App {
+    /// What a wheel slot shows; `None` = nothing to play there.
+    fn slot_view(&self, id: &str) -> Option<SlotView> {
+        let view = |label: String, icon: String| Some(SlotView { label, icon: Some(icon) });
+        if id == STOP_ALL_SLOT {
+            view(tr("Stop all").into(), STOP_ICON.into())
+        } else if id == LAST_REPLAY_SLOT {
+            view(tr("Last replay").into(), REPLAY_ICON.into())
+        } else if id == SAVE_REPLAY_SLOT {
+            view(tr("Save replay").into(), self.config.replay.save_icon(false))
+        } else if id == SAVE_LONG_REPLAY_SLOT {
+            view(tr("Save long replay").into(), self.config.replay.save_icon(true))
+        } else if let Some(l) = LiveVoice::from_slot(id) {
+            view(tr(l.label()).into(), l.icon().into())
+        } else if let Some(tag) = id.strip_prefix(RANDOM_SLOT_PREFIX) {
+            view(format!("{} {tag}", tr("Random")), "om:1F3B2".into())
+        } else {
+            self.library.entry(id).map(|e| SlotView { label: e.label().to_string(), icon: e.icon.clone() })
+        }
+    }
+
+    /// Nothing on any page of the wheel (or no page yet).
+    fn wheel_is_empty(&self) -> bool {
+        let w = &self.config.wheel;
+        w.pages.iter().all(|p| p.slots.iter().take(w.slot_count()).all(|id| self.slot_view(id).is_none()))
+    }
+
+    fn wheel_style(&self) -> Style {
+        let w = &self.config.wheel;
+        let dead_zone = w.dead_zone as f32;
+        Style {
+            radius: w.size,
+            opacity: w.opacity,
+            color: parse_color(&w.color).unwrap_or([79, 163, 255]),
+            dead_zone,
+            max_aim: (dead_zone * 3.0).max(120.0),
+            theme: echo_ring::wheel::theme(&w.theme),
+            label_px: w.label_size as f32,
+            icon_px: w.icon_size as f32,
+            show_labels: w.show_labels,
+            center: w.center_size as f32 / 100.0,
+            gap: w.gap as f32,
+            highlight: match w.highlight.as_str() {
+                "outline" => 1,
+                "glow" => 2,
+                _ => 0,
+            },
+        }
+    }
+
+    /// The wheel key was pressed but there is nothing to choose: show the empty wheel and say what
+    /// to do. Only a picture: the mouse and the keys stay with the game.
+    fn show_empty_wheel(&mut self, binding: usize) {
+        let Some(overlay) = &self.overlay else { return };
+        log!("wheel: empty (add sounds on the Wheel page)");
+        let view = PageView {
+            name: tr("Your wheel is empty").into(),
+            message: tr("Open Echo Ring, go to Wheel, and click a sound to put it here.").into(),
+            slots: vec![None; self.config.wheel.slot_count()],
+            ..Default::default()
+        };
+        // Room for the text, whatever the size of the user's wheel.
+        let mut style = self.wheel_style();
+        style.center = 0.55;
+        style.radius = style.radius.max(200);
+        overlay.open(Arc::new(vec![view]), style, Instant::now());
+        self.empty_wheel = Some(EmptyWheel { binding, since: Instant::now(), released: false });
+    }
+
+    /// Put the empty wheel away once the key is up and there was time to read it.
+    fn close_empty_wheel(&mut self, now: bool) {
+        let Some(e) = &self.empty_wheel else { return };
+        if now || e.is_over(e.since.elapsed()) {
+            self.empty_wheel = None;
+            if let Some(o) = &self.overlay {
+                o.close();
+            }
+        }
+    }
+
     fn open_wheel(&mut self, binding: usize, page: Option<usize>) {
         if self.wheel_held.is_some() {
             return;
         }
-        let since = Instant::now();
-        let w = &self.config.wheel;
-        if w.pages.is_empty() {
-            log!("wheel: no pages yet (add one in Settings > Wheel)");
+        if self.wheel_is_empty() {
+            self.show_empty_wheel(binding);
             return;
         }
+        self.empty_wheel = None;
+        let since = Instant::now();
+        let w = &self.config.wheel;
         let Some(overlay) = &self.overlay else { return };
         // "Q  <   >  E": the page keys, shown under the page dots.
         let key_name = |k: &str| Hotkey::parse(k).map(|h| h.to_string()).unwrap_or_default();
@@ -519,46 +645,14 @@ impl App {
             .pages
             .iter()
             .map(|p| {
-                let mut v = PageView { name: p.name.clone(), hint: hint.clone(), slots: vec![None; n] };
-                for (i, id) in p.slots.iter().take(n).enumerate() {
-                    v.slots[i] = if id == STOP_ALL_SLOT {
-                        Some(SlotView { label: tr("Stop all").into(), icon: Some(STOP_ICON.into()) })
-                    } else if id == LAST_REPLAY_SLOT {
-                        Some(SlotView { label: tr("Last replay").into(), icon: Some(REPLAY_ICON.into()) })
-                    } else if id == SAVE_REPLAY_SLOT {
-                        Some(SlotView { label: tr("Save replay").into(), icon: Some(self.config.replay.save_icon(false)) })
-                    } else if id == SAVE_LONG_REPLAY_SLOT {
-                        Some(SlotView { label: tr("Save long replay").into(), icon: Some(self.config.replay.save_icon(true)) })
-                    } else if let Some(l) = LiveVoice::from_slot(id) {
-                        Some(SlotView { label: tr(l.label()).into(), icon: Some(l.icon().into()) })
-                    } else if let Some(tag) = id.strip_prefix(RANDOM_SLOT_PREFIX) {
-                        Some(SlotView { label: format!("{} {tag}", tr("Random")), icon: Some("om:1F3B2".into()) })
-                    } else {
-                        self.library.entry(id).map(|e| SlotView { label: e.label().to_string(), icon: e.icon.clone() })
-                    };
+                let mut slots = vec![None; n];
+                for (slot, id) in slots.iter_mut().zip(&p.slots) {
+                    *slot = self.slot_view(id);
                 }
-                v
+                PageView { name: p.name.clone(), hint: hint.clone(), slots, ..Default::default() }
             })
             .collect();
-        let dead_zone = w.dead_zone as f32;
-        let style = Style {
-            radius: w.size,
-            opacity: w.opacity,
-            color: parse_color(&w.color).unwrap_or([79, 163, 255]),
-            dead_zone,
-            max_aim: (dead_zone * 3.0).max(120.0),
-            theme: echo_ring::wheel::theme(&w.theme),
-            label_px: w.label_size as f32,
-            icon_px: w.icon_size as f32,
-            show_labels: w.show_labels,
-            center: w.center_size as f32 / 100.0,
-            gap: w.gap as f32,
-            highlight: match w.highlight.as_str() {
-                "outline" => 1,
-                "glow" => 2,
-                _ => 0,
-            },
-        };
+        let style = self.wheel_style();
         let start = page.unwrap_or(if w.remember_page { self.last_page.min(views.len().saturating_sub(1)) } else { 0 });
         self.hooks.set_wheel_sticky(w.stay_open);
         self.hooks.open_wheel(start, views.len(), style.max_aim as i32, w.lock_mouse);
@@ -1289,6 +1383,7 @@ impl App {
         let mut bindings: Vec<Hotkey> = Vec::new();
         let mut actions: Vec<Action> = Vec::new();
         let mut swallow: Vec<bool> = Vec::new();
+        let wheel_empty = self.wheel_is_empty();
         let mut add = |text: &str, action: Action, what: &str| {
             if text.trim().is_empty() {
                 return;
@@ -1300,7 +1395,13 @@ impl App {
                     } else {
                         bindings.push(h);
                         // The wheel and search keys are only for us: hide them from the game / browser.
-                        swallow.push(matches!(action, Action::Wheel(_) | Action::Search));
+                        // An empty wheel only shows a message: its key (the middle button by
+                        // default) keeps working everywhere.
+                        swallow.push(match action {
+                            Action::Wheel(_) => !wheel_empty,
+                            Action::Search => true,
+                            _ => false,
+                        });
                         actions.push(action);
                     }
                 }
@@ -1326,12 +1427,10 @@ impl App {
             }
         }
         let wheel = self.config.wheel.clone();
-        if !wheel.pages.is_empty() {
-            add(&wheel.hotkey, Action::Wheel(None), "the wheel");
-            for (i, p) in wheel.pages.iter().enumerate() {
-                if let Some(h) = &p.hotkey {
-                    add(h, Action::Wheel(Some(i)), &format!("wheel page {}", i + 1));
-                }
+        add(&wheel.hotkey, Action::Wheel(None), "the wheel");
+        for (i, p) in wheel.pages.iter().enumerate() {
+            if let Some(h) = &p.hotkey {
+                add(h, Action::Wheel(Some(i)), &format!("wheel page {}", i + 1));
             }
         }
         if self.config.quick_search.enabled {

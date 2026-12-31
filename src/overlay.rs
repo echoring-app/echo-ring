@@ -19,7 +19,7 @@ use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, S
 use windows::Win32::Graphics::Gdi::{
     AC_SRC_ALPHA, AC_SRC_OVER, ANTIALIASED_QUALITY, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION,
     CLIP_DEFAULT_PRECIS, CreateCompatibleDC, CreateDIBSection, CreateFontW, DEFAULT_CHARSET, DIB_RGB_COLORS,
-    DT_CENTER, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, DeleteDC, DeleteObject, DrawTextW, FF_DONTCARE, FW_BOLD,
+    DT_CENTER, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, DT_WORDBREAK, DeleteDC, DeleteObject, DrawTextW, FF_DONTCARE, FW_BOLD,
     FW_SEMIBOLD, GetDC, GetMonitorInfoW, HBITMAP, HDC, HGDIOBJ, MONITOR_DEFAULTTOPRIMARY, MONITORINFO,
     MonitorFromWindow, OUT_DEFAULT_PRECIS, ReleaseDC, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
 };
@@ -50,6 +50,9 @@ pub struct PageView {
     pub hint: String,
     /// `None` = empty slot.
     pub slots: Vec<Option<SlotView>>,
+    /// Shown in the centre under the name when the wheel has nothing to play. Nothing can be
+    /// aimed at then.
+    pub message: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -282,7 +285,10 @@ fn frame(hwnd: HWND, st: &mut OpenState) {
     let page = WHEEL.page().min(pages - 1);
     let (ax, ay) = WHEEL.aim();
     let n = st.pages.get(page).map(|v| v.slots.len()).unwrap_or(SLOTS).max(1);
-    let slot = slot_for_n(ax, ay, st.style.dead_zone, n);
+    let notice = st.pages.get(page).is_some_and(|v| !v.message.is_empty());
+    // A notice does not follow the mouse.
+    let (ax, ay) = if notice { (0.0, 0.0) } else { (ax, ay) };
+    let slot = slot_for_n(ax, ay, st.style.dead_zone, n).filter(|_| !notice);
     let ms = st.opened.elapsed().as_secs_f32() * 1000.0;
     let fade = (ms / FADE_MS).min(1.0);
     let alpha = (fade * st.style.opacity * 255.0).round() as u8;
@@ -557,6 +563,7 @@ impl Renderer {
             let k = if n > 10 { 0.82 } else { 1.0 };
             let label_font = font(style.label_px * k, FW_SEMIBOLD.0 as i32, w!("Segoe UI"));
             let hint_font = font(11.0, 400, w!("Segoe UI"));
+            let message_font = font(13.0, 400, w!("Segoe UI"));
             let title_font = font(15.0, FW_BOLD.0 as i32, w!("Segoe UI"));
             let old_font = SelectObject(self.dc, label_font.into());
 
@@ -602,7 +609,17 @@ impl Renderer {
             }
             SelectObject(self.dc, title_font.into());
             let title = if view.name.trim().is_empty() { format!("Page {}", page + 1) } else { view.name.clone() };
-            draw(self.dc, &title, c, c - 4.0 * s, r_in * 1.8, 255);
+            if view.message.is_empty() {
+                draw(self.dc, &title, c, c - 4.0 * s, r_in * 1.8, 255);
+            } else {
+                draw(self.dc, &title, c, c - r_in * 0.36, r_in * 1.7, 255);
+                SelectObject(self.dc, message_font.into());
+                let mut wide: Vec<u16> = view.message.encode_utf16().collect();
+                let w = r_in * 0.78;
+                let mut rc = RECT { left: (c - w) as i32, top: (c - r_in * 0.18) as i32, right: (c + w) as i32, bottom: (c + r_in * 0.66) as i32 };
+                SetTextColor(self.dc, COLORREF(215 * 0x010101));
+                DrawTextW(self.dc, &mut wide, &mut rc, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
+            }
             if !view.hint.is_empty() {
                 SelectObject(self.dc, hint_font.into());
                 draw(self.dc, &view.hint, c, c + r_in * 0.70, r_in * 1.8, 170);
@@ -612,6 +629,7 @@ impl Renderer {
             let _ = DeleteObject(label_font.into());
             let _ = DeleteObject(title_font.into());
             let _ = DeleteObject(hint_font.into());
+            let _ = DeleteObject(message_font.into());
         }
         // GDI wrote grey text on black (BGRX). Coverage = brightness; store as
         // premultiplied RGBA grey with that alpha.
@@ -769,6 +787,51 @@ fn sector(c: f32, r0: f32, r1: f32, a0: f32, a1: f32) -> Option<tiny_skia::Path>
 mod tests {
     use super::*;
 
+    /// With ECHO_RING_DUMP=dir set, write a picture to look at.
+    fn dump(px: &[u8], size: u32, name: &str) {
+        let Some(dir) = std::env::var_os("ECHO_RING_DUMP") else { return };
+        let mut out = Vec::new();
+        out.extend_from_slice(b"BM");
+        for v in [54 + size * size * 4, 0, 54, 40, size, size] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&32u16.to_le_bytes());
+        out.extend_from_slice(&[0u8; 24]);
+        for y in (0..size).rev() {
+            for x in 0..size {
+                let i = ((y * size + x) * 4) as usize;
+                let a = px[i + 3] as u32;
+                let bg = 60u32;
+                let m = |c: u8| (c as u32 + bg * (255 - a) / 255).min(255) as u8;
+                out.extend_from_slice(&[m(px[i + 2]), m(px[i + 1]), m(px[i]), 255]);
+            }
+        }
+        std::fs::write(std::path::Path::new(&dir).join(format!("{name}.bmp")), out).unwrap();
+    }
+
+    /// The message of an empty wheel, in both languages, on the smallest wheel it is shown on.
+    #[test]
+    fn an_empty_wheel_says_what_to_do() {
+        let fr = |en: &str| crate::i18n_fr::FR.iter().find(|(e, _)| *e == en).expect("translated").1.to_string();
+        let (name, message) = ("Your wheel is empty", "Open Echo Ring, go to Wheel, and click a sound to put it here.");
+        for (lang, name, message) in [("en", name.to_string(), message.to_string()), ("fr", fr(name), fr(message))] {
+            for scale in [1.0f32, 1.5] {
+                let style = Style { center: 0.55, ..Style::classic(200, [79, 163, 255]) };
+                let size = ((200.0 * scale + 12.0) * 2.0) as u32;
+                let mut r = Renderer::new(size, scale);
+                let view = PageView { name: name.clone(), message: message.clone(), slots: vec![None; 8], ..Default::default() };
+                r.draw(&view, 0, 1, None, (0.0, 0.0), &style);
+                // Text under the title, inside the centre circle.
+                let (c, r_in) = (size as f32 / 2.0, 200.0 * scale * 0.55);
+                let row = (c + r_in * 0.05) as u32;
+                let lit = (0..size).filter(|x| r.text[((row * size + x) * 4 + 3) as usize] > 100).count();
+                assert!(lit > 5, "{lang} {scale}: no message");
+                dump(r.pixmap.data(), size, &format!("empty-{lang}-{scale}"));
+            }
+        }
+    }
+
     /// Draws wheels of 6, 8 and 14 slots off screen. With ECHO_RING_DUMP=dir set, also
     /// writes them as BMP files to look at.
     #[test]
@@ -786,30 +849,11 @@ mod tests {
             let slots = (0..n)
                 .map(|i| Some(SlotView { label: format!("Sound {}", i + 1), icon: (i % 2 == 0).then(|| "\u{1F525}".to_string()) }))
                 .collect();
-            let view = PageView { name: "Memes".into(), hint: "Q  \u{25C0}   \u{25B6}  E".into(), slots };
+            let view = PageView { name: "Memes".into(), hint: "Q  \u{25C0}   \u{25B6}  E".into(), slots, ..Default::default() };
             r.draw(&view, 0, 2, Some(1), (60.0, -80.0), &style);
             let px = r.pixmap.data();
             assert!(px.chunks_exact(4).any(|p| p[3] > 200), "{n} slots: nothing drawn");
-            if let Some(dir) = std::env::var_os("ECHO_RING_DUMP") {
-                let mut out = Vec::new();
-                out.extend_from_slice(b"BM");
-                for v in [54 + size * size * 4, 0, 54, 40, size, size] {
-                    out.extend_from_slice(&v.to_le_bytes());
-                }
-                out.extend_from_slice(&1u16.to_le_bytes());
-                out.extend_from_slice(&32u16.to_le_bytes());
-                out.extend_from_slice(&[0u8; 24]);
-                for y in (0..size).rev() {
-                    for x in 0..size {
-                        let i = ((y * size + x) * 4) as usize;
-                        let a = px[i + 3] as u32;
-                        let bg = 60u32;
-                        let m = |c: u8| (c as u32 + bg * (255 - a) / 255).min(255) as u8;
-                        out.extend_from_slice(&[m(px[i + 2]), m(px[i + 1]), m(px[i]), 255]);
-                    }
-                }
-                std::fs::write(std::path::Path::new(&dir).join(format!("wheel{n}.bmp")), out).unwrap();
-            }
+            dump(px, size, &format!("wheel{n}"));
         }
     }
 }
