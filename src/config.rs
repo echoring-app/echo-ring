@@ -484,13 +484,15 @@ pub struct GeneralConfig {
     pub hear_mic: bool,
     /// "en", "fr", or "" to follow the Windows language.
     pub language: String,
+    /// The settings window asks GitHub for the latest version number, at most once a day.
+    pub check_updates: bool,
     /// False until the first-run setup has been finished or skipped.
     pub setup_done: bool,
 }
 
 impl Default for GeneralConfig {
     fn default() -> Self {
-        Self { start_with_windows: false, notifications: true, theme: String::new(), sort: "oldest".into(), favorites_first: true, hear_mic: false, language: String::new(), setup_done: true }
+        Self { start_with_windows: false, notifications: true, theme: String::new(), sort: "oldest".into(), favorites_first: true, hear_mic: false, language: String::new(), check_updates: true, setup_done: true }
     }
 }
 

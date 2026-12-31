@@ -780,4 +780,12 @@ pub static FR: &[(&str, &str)] = &[
     ("This is no longer online.", "Ceci n'est plus en ligne."),
     ("Take back your upvote", "Retirer votre vote"),
     ("Upvote", "Voter pour"),
+    ("Tell me when there is a new version (asks GitHub at most once a day, installs nothing)", "Me prévenir quand il y a une nouvelle version (demande à GitHub au plus une fois par jour, n'installe rien)"),
+    ("Echo Ring {} is available.", "Echo Ring {} est disponible."),
+    ("Open the download page", "Ouvrir la page de téléchargement"),
+    ("Hide until the next version", "Masquer jusqu'à la prochaine version"),
+    ("Check for updates now", "Rechercher une mise à jour"),
+    ("Checking...", "Recherche..."),
+    ("You have the latest version.", "Vous avez la dernière version."),
+    ("GitHub cannot be reached. Try again later.", "GitHub est injoignable. Réessayez plus tard."),
 ];

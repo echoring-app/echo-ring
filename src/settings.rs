@@ -39,6 +39,7 @@ mod votes;
 mod smartlist;
 mod discord_pic;
 mod tour;
+mod update;
 
 const AUDIO_EXTS: [&str; 5] = ["mp3", "wav", "ogg", "flac", "opus"];
 
@@ -248,6 +249,7 @@ struct SettingsApp {
     share_job: u64,
     browse: browse::Browse,
     votes: votes::Votes,
+    update: update::Update,
     /// The item whose vote is being sent.
     voting: Option<String>,
     /// Sounds being published one by one: how many are done, of how many, and whether to go on.
@@ -300,6 +302,7 @@ impl SettingsApp {
         let (wave_tx, wave_rx) = crossbeam_channel::unbounded();
         let shares = links::load_shares(path.parent().unwrap_or(Path::new(".")));
         let votes = votes::Votes::load(path.parent().unwrap_or(Path::new(".")));
+        let update = update::Update::load(path.parent().unwrap_or(Path::new(".")));
         Self {
             path,
             shares,
@@ -400,6 +403,7 @@ impl SettingsApp {
             share_job: 0,
             browse: Default::default(),
             votes,
+            update,
             voting: None,
             publishing: None,
             listening: None,
@@ -3318,6 +3322,7 @@ impl SettingsApp {
         });
         ui.checkbox(&mut self.cfg.general.start_with_windows, tr("Start Echo Ring with Windows (in the tray)"));
         ui.checkbox(&mut self.cfg.general.notifications, tr("Show small notifications (replay saved, live voice)"));
+        ui.checkbox(&mut self.cfg.general.check_updates, tr("Tell me when there is a new version (asks GitHub at most once a day, installs nothing)"));
         ui.horizontal(|ui| {
             ui.label(tr("Language:"));
             let shown = match self.cfg.general.language.as_str() {
@@ -3355,6 +3360,7 @@ impl SettingsApp {
                 ui.vertical(|ui| {
                     ui.label(RichText::new(tr("Echo Ring")).size(22.0).family(egui::FontFamily::Name("semibold".into())));
                     ui.label(tr("Version {}").replace("{}", env!("CARGO_PKG_VERSION")));
+                    self.update_line(ui);
                     ui.label(RichText::new(tr("A lightweight soundboard for Windows gamers. Free and open source (GPL 3.0 licence).")).weak());
                     ui.label(RichText::new(tr("MP3 encoding by LAME (LGPL). Audio decoding by Symphonia.")).small().weak());
                     ui.label(RichText::new(tr("Icons: 80 of our own, game-icons.net authors (CC BY 3.0), Fluent Emoji by Microsoft (MIT) and OpenMoji (CC BY-SA 4.0).")).small().weak());
@@ -3392,6 +3398,7 @@ impl eframe::App for SettingsApp {
                     }
                 }
                 ShareMsg::PublishedOne(job, s) => self.published_one(job, s),
+                ShareMsg::Latest(r) => self.update_answer(r),
                 ShareMsg::Single(id, add, board) => self.single_ready(ui.ctx(), id, add, board),
             }
         }
@@ -3416,6 +3423,8 @@ impl eframe::App for SettingsApp {
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(pal().side).inner_margin(egui::Margin::symmetric(12, 16)))
             .show(ui, |ui| self.sidebar(ui));
+        self.update_check(ui.ctx());
+        self.update_notice(ui);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(pal().bg).inner_margin(match self.tab {
                 // The coloured panel of a sound goes to the edges of the window.
@@ -4856,6 +4865,8 @@ enum ShareMsg {
     Voted(String, bool, Result<u32, echo_ring::shareclient::NetError>),
     /// One of several separate sounds is online: its job, and how to delete it.
     PublishedOne(u64, links::MyShare),
+    /// The latest Echo Ring there is.
+    Latest(Result<echo_ring::update::Version, echo_ring::shareclient::NetError>),
     ImportFrom(PathBuf),
     ExportTo(PathBuf),
 }

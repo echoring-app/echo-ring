@@ -239,6 +239,10 @@ repository. Echo Ring works without it: only *Private link*, *Publish* and *Brow
 - **Reports** are kept with the text you write.
 - **IP addresses** are stored only as a hash whose salt changes every day, for the daily limits and votes.
 
+**Update check**: when its window is open, Echo Ring asks GitHub for the number of the latest version, at most once a day,
+and tells you if there is a newer one. Like any website, GitHub sees your IP address. Nothing is downloaded or installed,
+and *Settings → General* turns the check off.
+
 ## Troubleshooting
 
 - **Friends don't hear anything**: Discord's input must be *CABLE Output*, and Echo Ring's *Virtual mic output* must

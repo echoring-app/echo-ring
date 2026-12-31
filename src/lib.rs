@@ -38,6 +38,7 @@ pub mod soundfx;
 pub mod stats;
 pub mod toast;
 pub mod unzip;
+pub mod update;
 pub mod voice;
 pub mod voicefx;
 pub mod wav;
