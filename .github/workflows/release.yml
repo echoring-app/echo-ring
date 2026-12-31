@@ -43,8 +43,12 @@ jobs:
           rustup toolchain install 1.100.0 --profile minimal
           rustup default 1.100.0
 
-      - name: Tests
-        run: cargo test --locked
+      - name: Tests (sound and files)
+        run: cargo test --locked --lib
+
+      # One at a time: if one crashes, the last line of the log names it.
+      - name: Tests (window)
+        run: cargo test --locked --bin EchoRing -- --test-threads=1
 
       - name: Build and pack
         run: ./tools/package.ps1

@@ -326,7 +326,9 @@ impl SettingsApp {
             hooks,
             input_tx,
             input_rx,
-            devices: engine::list_devices().unwrap_or(DeviceList {
+            // Not in tests: cpal keeps one device list object for the whole program, made on the first
+            // thread that asks, and each test has its own short-lived thread.
+            devices: if cfg!(test) { None } else { engine::list_devices().ok() }.unwrap_or(DeviceList {
                 inputs: vec![],
                 outputs: vec![],
                 default_input: None,
